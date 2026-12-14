@@ -23,6 +23,48 @@ const rotateMatrix = (matrix, time = 0) => {
     return rotatedMatrix;
 };
 
+const addTiles = (row) => {
+    return row.map((ele, idx, arr) => {
+        if (ele === arr[idx + 1]) {
+            arr[idx + 1] = 0;
+            return ele * 2;
+        }
+
+        return ele;
+    });
+};
+
+const updateRows = (matrix) => {
+    return shiftLeft(matrix.map(addTiles));
+};
+
+function shiftLeft(matrix) {
+    return matrix.map((ele) => {
+        return ele.filter((e) => {
+            return e !== 0;
+        }, []);
+    });
+}
+
+const filledWithZero = (matrix) => {
+    return matrix.map((ele) => {
+        const len = ele.length;
+        for (let i = len; i < 4; i++) {
+            ele.push(0);
+        }
+
+        return ele;
+    });
+};
+
+const performLeftMove = (matrix) => {
+    const leftShifted = shiftLeft(matrix);
+    const updatedMatrix = updateRows(leftShifted);
+    const finalMatrix = filledWithZero(updatedMatrix);
+
+    return finalMatrix;
+};
+
 
 
 const createBoard = () => {
