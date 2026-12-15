@@ -7,6 +7,8 @@ function running() {
 
 function setup() {
     const board = game.createBoard();
+    const isGameOver = false;
+    const hasWon = false;
 
     console.table(board)
 
@@ -14,11 +16,14 @@ function setup() {
     r.InitWindow(600, 800, "2048");
     r.SetTargetFPS(60);
 
-    return { board };
+    return { board, isGameOver, hasWon };
 }
 
 function update(world) {
+    if (world.isGameOver || world.hasWon) return;
+
     game.performMove(world);
+    game.updateGameState(world);
 }
 
 
@@ -26,23 +31,10 @@ function draw(world) {
     const { board } = world;
     r.BeginDrawing();
     r.ClearBackground({ r: 250, g: 248, b: 241, a: 255 });
-    r.DrawRectangleRounded(
-        { x: 100, y: 300, width: 400, height: 400 },
-        0.1,
-        16,
-        { r: 153, g: 139, b: 126, a: 255 },
-    );
 
-    for (let row = 0; row < 4; row++) {
-        for (let col = 0; col < 4; col++) {
-            const x = 105 + 100 * row;
-            const y = 305 + 100 * col;
-            const width = 90;
-            const height = 90;
-            r.DrawRectangleRounded({ x, y, width, height }, 0.26, 16, { r: 186, g: 173, b: 154, a: 255 });
-            r.DrawText(`${board[col][row]}`, x, y, 30, r.BROWN)
-        }
-    }
+    game.drawBoard();
+    game.drawTiles(board);
+
     r.EndDrawing();
 }
 

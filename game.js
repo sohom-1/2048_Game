@@ -16,7 +16,7 @@ const getTransposedMatrix = (matrix) => {
 }
 
 const rotateMatrix = (matrix, time = 0) => {
-    let rotatedMatrix = matrix;
+    let rotatedMatrix = [...matrix];
 
     for (let i = 0; i < time; i++) {
         rotatedMatrix = getTransposedMatrix(rotatedMatrix);
@@ -97,26 +97,84 @@ const performDownMove = (matrix) => {
     return unRotatedMatrix;
 };
 
-const getFreeSpaces = (board) => {
-
+const hasWonGame = (board) => {
+    return board.flat().some((ele) => ele === 2048);
 }
+
+const hasEmptySpace = (board) => {
+    return board.flat().some((ele) => ele === 0);
+};
+
+const hasPossibleMerge = (board) => {
+    for (let row = 0; row < board.length; row++) {
+        for (let col = 0; col < board[row].length; col++) {
+            const current = board[row][col];
+
+            if (col + 1 < board[row].length && current === board[row][col + 1]) {
+                return true;
+            }
+
+            if (row + 1 < board.length && current === board[row + 1][col]) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+};
+
+const isGameOver = (board) => {
+    return !hasEmptySpace(board) && !hasPossibleMerge(board);
+};
+
+const getFreeSpaces = (board) => {
+    const freeSpaces = [];
+
+    for (let row = 0; row < board.length; row++) {
+        for (let col = 0; col < board[row].length; col++) {
+            if (board[row][col] === 0) {
+                freeSpaces.push([row, col]);
+            }
+        }
+    }
+    console.log(freeSpaces);
+
+    return freeSpaces;
+}
+
+const placeTile = (board) => {
+    const spaces = getFreeSpaces(board);
+
+    if (spaces.length === 0) return board;
+
+    const index = r.GetRandomValue(0, spaces.length - 1);
+    const [row, col] = spaces[index];
+    board[row][col] = 2;
+
+    return board;
+};
 
 const performMove = (world) => {
     if (r.IsKeyPressed(r.KEY_LEFT)) {
         world.board = performLeftMove(world.board);
+        placeTile(world.board);
     }
 
     if (r.IsKeyPressed(r.KEY_RIGHT)) {
         world.board = performRightMove(world.board);
+        placeTile(world.board);
     }
 
     if (r.IsKeyPressed(r.KEY_UP)) {
         world.board = performUpMove(world.board);
+        placeTile(world.board);
     }
 
     if (r.IsKeyPressed(r.KEY_DOWN)) {
         world.board = performDownMove(world.board);
+        placeTile(world.board);
     }
+
 }
 
 const createBoard = () => {
@@ -138,7 +196,37 @@ const createBoard = () => {
     return board;
 };
 
+const updateGameState = (world) => {
+    world.isGameOver = isGameOver(world.board);
+    world.hasWon = hasWonGame(world.board);
+}
+
+const drawTiles = (board) => {
+    for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+            const x = 105 + 100 * row;
+            const y = 305 + 100 * col;
+            const width = 90;
+            const height = 90;
+            r.DrawRectangleRounded({ x, y, width, height }, 0.26, 16, { r: 186, g: 173, b: 154, a: 255 });
+            r.DrawText(`${board[col][row]}`, x + width * 0.3, y + height * 0.3, 30, r.BLACK);
+        }
+    }
+}
+
+const drawBoard = () => {
+    r.DrawRectangleRounded(
+        { x: 100, y: 300, width: 400, height: 400 },
+        0.1,
+        16,
+        { r: 153, g: 139, b: 126, a: 255 }
+    );
+}
+
 module.exports = {
     createBoard,
     performMove,
+    updateGameState,
+    drawBoard,
+    drawTiles,
 }
