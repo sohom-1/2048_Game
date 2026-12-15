@@ -7,22 +7,25 @@ function running() {
 
 function setup() {
     const board = game.createBoard();
+    const score = 0;
+    const moves = 0;
     const isGameOver = false;
     const hasWon = false;
-
-    console.table(board)
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(600, 800, "2048");
     r.SetTargetFPS(60);
 
-    return { board, isGameOver, hasWon };
+    return { board, score, moves, isGameOver, hasWon };
 }
 
 function update(world) {
+    if ((world.isGameOver || world.hasWon) && r.IsKeyPressed(r.KEY_R)) {
+        game.reset(world);
+    }
     if (world.isGameOver || world.hasWon) return;
 
-    game.performMove(world);
+    game.updateBoard(world);
     game.updateGameState(world);
 }
 
@@ -31,7 +34,15 @@ function draw(world) {
     const { board } = world;
     r.BeginDrawing();
     r.ClearBackground({ r: 250, g: 248, b: 241, a: 255 });
+    r.DrawText("2 0 4 8", 190, 50, 60, r.BROWN);
 
+    if (world.isGameOver) {
+        r.DrawText("Game Over!", 185, 110, 40, r.RED);
+    }
+
+    if (world.hasWon) {
+        r.DrawText("You Won!", 205, 110, 40, r.GREEN);
+    }
     game.drawBoard();
     game.drawTiles(board);
 
